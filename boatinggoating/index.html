@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Boating Goating — a Krillion side-quest</title>
+<meta name="description" content="The secret boat game. Steer with WASD or arrows, dodge the octopus, survive storms and race everyone online.">
+<meta name="theme-color" content="#0b1d36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b1d36'/%3E%3Cpath fill='%23f0607a' d='M2 8h10l2-2v6H4z'/%3E%3Cpath fill='%238fbfd0' d='M4 8h2v2H4z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Pixelify+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=34">
+<link rel="stylesheet" href="../css/boat.css?v=34">
+</head>
+<body class="mp boating">
+<canvas id="boat-canvas" aria-label="The sea"></canvas>
+
+<div id="app">
+  <header class="boat-hud">
+    <div class="boat-hud-box">
+      <span class="hud-label">DISTANCE LEFT</span>
+      <span class="boat-dist-bar"><i id="boat-dist-fill"></i></span>
+      <b id="boat-dist-num">800 m</b>
+    </div>
+    <div class="boat-hud-box"><span class="hud-label">TRAVELLED</span><b id="boat-travel-num">0 m</b></div>
+    <div class="boat-hud-box"><span class="hud-label">VESSEL</span><b id="boat-state" class="boat-state boat">⛵ BOAT</b></div>
+    <button class="btn small" id="boat-help-btn">HOW TO PLAY</button>
+  </header>
+
+  <aside class="boat-standings" id="boat-standings"></aside>
+
+  <div class="boat-help" id="boat-help">
+    <p><b>WASD / arrows</b> steer the boat. The sea slowly spends your <b>distance meter</b> — when it empties, a Krillion question pops. Rarer answers buy more metres: a <b>One in a Krillion is worth 1000 m</b>.</p>
+    <p>Scoop up <b>krill clouds</b> (+15 m) and <b>treasure chests</b> (+200 m). Every chest loads a <b>goat</b> onto your boat — each goat adds a little speed (they know the sea). Wrecked vessels throw the goats overboard.</p>
+    <p><b>Weather cycles</b>: calm, clouds, then storms. In a storm, steer through the <b>arrow combos</b> — fail and you must land a Rare (600 m+) answer or your vessel takes a hit.</p>
+    <p>Dodge the <b>octopus</b>, <b>sharks</b> and <b>rocks</b>; <b>dolphins</b> push you along. Every hit wrecks your vessel a stage: <b>boat → raft → fish</b>. Wrecked while you're the fish? You lose. The further you travel, the meaner the sea gets.</p>
+    <p>Everyone on this page is racing in the same sea — their boats carry their nametags. It's infinite out there.</p>
+  </div>
+
+  <!-- storm minigame -->
+  <div class="boat-overlay" id="boat-storm" hidden></div>
+
+  <!-- question -->
+  <div class="boat-overlay" id="boat-question" hidden>
+    <h3>⚓ ANSWER TO KEEP BOATING</h3>
+    <p id="boat-q-cat" class="fine"></p>
+    <p id="boat-q-text" class="boat-q-text"></p>
+    <div class="boat-q-row">
+      <input id="boat-q-input" maxlength="60" autocomplete="off" spellcheck="false" placeholder="your answer…">
+      <button class="btn btn-pink" id="boat-q-go">DIVE ▸</button>
+    </div>
+    <p class="fine" id="boat-q-note">answer to fill your distance meter</p>
+    <ul class="tried" id="boat-q-tried" hidden></ul>
+  </div>
+
+  <!-- game over -->
+  <div class="boat-overlay" id="boat-over" hidden>
+    <p id="boat-over-text" class="boat-over-text"></p>
+    <div class="modal-actions">
+      <button class="btn" id="boat-again">⛵ BOAT AGAIN</button>
+      <button class="btn btn-ghost" id="boat-quit">◂ BACK TO KRILLION</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<!-- Firebase (compat SDK) -->
+<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-database-compat.js"></script>
+
+<script src="../js/db.js?v=36"></script>
+<script src="../js/env.js?v=1"></script>
+<script src="../data/questions.bundle.js?v=37"></script>
+<script src="../data/difficulty.js"></script>
+<script src="../data/wording.js"></script>
+<script src="../js/match.js?v=36"></script>
+<script src="../js/ai.js?v=37"></script>
+<script src="../js/sound.js?v=36"></script>
+<script src="../js/ocean.js?v=36"></script>
+<script src="../js/mp/fish.js?v=36"></script>
+<script src="../js/mp/tag.js?v=36"></script>
+<script src="../js/mp/sfx.js?v=36"></script>
+<script src="../js/mp/mine.js?v=36"></script>
+<script src="../js/mp/core.js?v=37"></script>
+<script src="../js/mp/boat.js?v=36"></script>
+<script>
+MPBoat.boot(document.getElementById('boat-canvas'));
+</script>
+</body>
+</html>

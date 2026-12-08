@@ -1,0 +1,21 @@
+# secrets — never push your real config
+.env
+.env.local
+*.key
+
+# the AI answer cache some deployments keep private
+mp-ai-cache.json
+
+# node (tools only)
+node_modules/
+package-lock.json
+
+# firebase deploy leftovers
+.firebase/
+firestore-debug.log
+database-debug.log
+ui-debug.log
+
+# OS junk
+.DS_Store
+Thumbs.db

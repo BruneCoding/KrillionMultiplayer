@@ -1,0 +1,4 @@
+KRILLION.add([
+  {id:"v3-03301",q:"Name an NFL player (past or present) that starts with the letter 'T'.",cat:"Sports",diff:"medium",pack:"pop",
+   a:["Tom Brady|10","Travis Kelce|10","Tyreek Hill|10","T.J. Watt|10","Terrell Owens|10","Trevor Lawrence|10","Tua Tagovailoa|10","Travis Hunter|10","Tony Gonzalez|10","Trey McBride|10","Troy Polamalu|10","Tim Tebow|30","Troy Aikman|30","Terry Bradshaw|30","Tony Romo|30","Teddy Bridgewater|30","Tony Dorsett|30","Thurman Thomas|30","Todd Gurley|30","Tony Pollard|30","Tim Brown|30","Torry Holt|30","Terry McLaurin|30","Tee Higgins|30","T.J. Hockenson|60","Terrell Suggs|60","Tyrann Mathieu|60","Tyron Smith|60","Trent Williams|60","Taysom Hill|60","Tyler Lockett|60","Tetairoa McMillan|60","Travis Etienne|60","TreVeyon Henderson|60","Trent Dilfer|60","Tim Couch|85","Todd Marinovich|85","Terrell Davis|85","Too Tall Jones|85","Ty Law|85","Troy Vincent|85","Tom Dempsey|100"]}
+]);

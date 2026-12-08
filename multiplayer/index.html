@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Krillion Multiplayer — Dive Together</title>
+<meta name="description" content="Krillion multiplayer: parties, universal diving, customised fish and nametags. Powered by Firebase.">
+<meta name="theme-color" content="#0b1d36">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b1d36'/%3E%3Cpath fill='%23e8463c' d='M3 6h8v1h2v2h1v2H4v-1H2V8h1z'/%3E%3Cpath fill='%23ff8f73' d='M5 6h5v1H5z'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23111'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Pixelify+Sans:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css?v=35">
+<link rel="stylesheet" href="../css/mp.css?v=35">
+</head>
+<body class="mp">
+<canvas id="ocean" aria-hidden="true"></canvas>
+<canvas id="mine" aria-hidden="true" style="display:none"></canvas>
+
+<div id="app">
+  <!-- corner rails -->
+  <div class="rail rail-l">
+    <button class="icon-btn rail-btn" id="mp-home-btn" aria-label="Multiplayer home" title="Home"><svg><use href="#i-home"/></svg></button>
+    <button class="icon-btn rail-btn" id="mp-back-btn" aria-label="Back" title="Back" hidden><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="rail">
+    <button class="icon-btn rail-btn" id="mp-sound" aria-label="Toggle sound" title="Sound"><svg><use href="#i-sound"/></svg></button>
+    <button class="icon-btn rail-btn" id="mp-help" aria-label="How multiplayer works" title="How to play"><svg><use href="#i-help"/></svg></button>
+  </div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 16 16"><path d="M7 1h2v1h1v1h1v1h1v1h1v1h1v2h-1v7H9v-4H7v4H3V8H2V6h1V5h1V4h1V3h1V2h1z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 16 16"><path d="M2 2h2v2H2zM4 4h2v2H4zM6 6h4v4H6zM10 4h2v2h-2zM12 2h2v2h-2zM4 10h2v2H4zM2 12h2v2H2zM10 10h2v2h-2zM12 12h2v2h-2z"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 16 16"><path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 6h1v4h-1zM12 4h1v8h-1zM14 2h1v12h-1z"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 16 16"><path d="M1 6h3v4H1zM4 5h1v6H4zM5 4h1v8H5zM6 3h2v10H6zM10 5h1v1h-1zM11 6h1v1h-1zM12 7h1v2h-1zM13 6h1v1h-1zM14 5h1v1h-1zM11 9h1v1h-1zM10 10h1v1h-1zM13 9h1v1h-1zM14 10h1v1h-1z"/></symbol>
+      <symbol id="i-help" viewBox="0 0 16 16"><path d="M5 2h6v1h1v4h-1v1H9v2H7V7h1V6h2V4H6v2H4V3h1zM7 12h2v2H7z"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 16 16"><path d="M1 2h14v9h-3v3l-4-3H1z"/></symbol>
+      <symbol id="i-send" viewBox="0 0 16 16"><path d="M1 8l14-6-4 6 4 6z"/></symbol>
+      <symbol id="i-users" viewBox="0 0 16 16"><path d="M2 3h4v3H2zM10 3h4v3h-4zM1 8h6v3H1zM9 8h6v3H9zM4 6h8v1H4z"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ============ LOGIN ============ -->
+  <section class="mp-screen active" id="mp-login" aria-label="Pick a name">
+    <div class="mp-login-card">
+      <h1 class="mp-logo">KRILLION <span>MULTIPLAYER</span></h1>
+      <p class="fine">dive together · parties · universal · chat</p>
+      <div class="mp-login-main">
+        <label class="mp-label" for="mp-name">PICK YOUR DIVER NAME</label>
+        <input id="mp-name" maxlength="16" autocomplete="off" spellcheck="false" placeholder="e.g. DeepDiver99">
+        <button class="btn btn-big btn-pink" id="mp-guest">PLAY AS GUEST ▸</button>
+        <p class="mp-login-err" id="mp-login-err" role="alert"></p>
+        <button class="link-btn small" id="mp-login-toggle">LOG IN INSTEAD</button>
+        <form class="mp-login-form" id="mp-login-form" data-mode="login" onsubmit="return false">
+          <input id="mp-login-name" maxlength="16" placeholder="username" autocomplete="off">
+          <input id="mp-login-pass" type="password" placeholder="password" maxlength="40">
+          <button class="btn" id="mp-login-submit" type="button">LOG IN</button>
+          <button class="link-btn small" id="mp-login-switch" type="button">I need to create an account</button>
+        </form>
+      </div>
+      <a class="link-btn small" href="../index.html">◂ BACK TO SINGLE PLAYER</a>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section class="mp-screen" id="mp-home" aria-label="Multiplayer home">
+    <div class="mp-home-grid">
+      <div class="mp-card mp-card-me">
+        <h2 class="mp-card-title">YOUR DIVER</h2>
+        <div class="mp-me-row" id="mp-me-row"></div>
+        <button class="btn" id="mp-btn-customize">🎨 CUSTOMISE</button>
+      </div>
+      <div class="mp-card">
+        <h2 class="mp-card-title">DIVE TOGETHER</h2>
+        <button class="btn btn-pink" id="mp-btn-host">★ HOST A PARTY</button>
+        <button class="btn" id="mp-btn-join">⌨ JOIN WITH CODE</button>
+        <button class="btn" id="mp-btn-uni">∞ JOIN UNIVERSAL</button>
+        <p class="fine">Hosts get 41 settings, custom topics, both themes, theme forcing and texture packs.<br>Universal is one infinite dive everyone online shares.</p>
+      </div>
+      <div class="mp-card mp-card-users">
+        <h2 class="mp-card-title">ONLINE DIVERS <span id="mp-online-count"></span> <span id="mp-net-dot" class="mp-net" title="connection"></span></h2>
+        <div id="mp-users" class="mp-users"></div>
+      </div>
+      <div class="mp-card mp-card-parties">
+        <h2 class="mp-card-title">OPEN PARTIES <button class="link-btn small" id="mp-refresh-parties">REFRESH</button></h2>
+        <div id="mp-open-parties" class="mp-parties-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CUSTOMIZE ============ -->
+  <section class="mp-screen" id="mp-customize" aria-label="Customise">
+    <div class="mp-cust">
+      <div class="sheet-head"><h2>CUSTOMISE</h2><button class="btn small" id="mp-custom-back">DONE ▸</button></div>
+      <nav class="mp-tabs" id="mp-cust-tabs">
+        <button class="mp-tab active" data-tab="look">FISH &amp; NAMETAG</button>
+        <button class="mp-tab" data-tab="skin">MINE SKIN</button>
+        <button class="mp-tab" data-tab="sounds">SOUNDS</button>
+        <button class="mp-tab" data-tab="ai">AI</button>
+        <button class="mp-tab" data-tab="themes">THEMES</button>
+      </nav>
+      <div class="mp-cust-grid">
+        <div class="mp-cust-left mp-tab-panel active" data-panel="look">
+          <h3 class="mp-set-sec">YOUR FISH · 30 TO PICK</h3>
+          <div id="mp-fish-grid" class="mp-fish-grid"></div>
+          <h3 class="mp-set-sec">NAME &amp; NAMETAG</h3>
+          <label class="mp-label" for="mp-name-edit">DIVER NAME</label>
+          <input id="mp-name-edit" maxlength="16">
+          <div class="mp-tag-colors">
+            <label>COLOR 1 <input type="color" id="mp-c1"></label>
+            <label>COLOR 2 <input type="color" id="mp-c2"></label>
+          </div>
+          <div id="mp-tag-styles" class="mp-tag-styles"></div>
+        </div>
+        <div class="mp-cust-left mp-tab-panel" data-panel="skin" hidden>
+          <h3 class="mp-set-sec">MINEILLION SKIN <span class="fine">(used when a party digs the Minecraft world)</span></h3>
+          <div class="mp-skin-row">
+            <span id="mp-skin-head"></span>
+            <select id="mp-skin-mode" class="mp-skin-mode">
+              <option value="random">Random classic head</option>
+              <option value="user">My Minecraft username…</option>
+            </select>
+            <span id="mp-skin-name-box" style="display:none"><input id="mp-skin-name" maxlength="24" placeholder="username"><button class="btn small" id="mp-skin-random">🎲</button></span>
+          </div>
+          <div id="mp-preview-head"></div>
+          <p class="fine">Type a real Minecraft username and your own skin's head follows you down the mine — in the lobby, on everyone's screen and at the bottom of your shaft.</p>
+        </div>
+        <div class="mp-cust-left mp-tab-panel" data-panel="sounds" hidden>
+          <h3 class="mp-set-sec">SOUND PACK · 50 EFFECTS <span class="fine">(pick the sound for every event)</span></h3>
+          <div class="mp-sfx-master">
+            <label class="tog-row"><input type="checkbox" id="mp-sfx-on"><i class="tog"></i> SFX ON</label>
+            <label class="range-row">VOL <input type="range" id="mp-sfx-vol" min="0" max="1" step="0.05"><b id="mp-sfx-vol-v"></b></label>
+          </div>
+          <div id="mp-sfx-list" class="mp-sfx-list"></div>
+          <button class="btn small btn-ghost" id="mp-sfx-reset">RESET DEFAULTS</button>
+        </div>
+        <div class="mp-cust-left mp-tab-panel" data-panel="ai" hidden>
+          <h3 class="mp-set-sec">AI ANSWER VALIDATION <span class="fine">(client-side Groq — no server needed)</span></h3>
+          <div class="mp-ai-box">
+            <label class="tog-row"><input type="checkbox" id="mp-ai-ui"><i class="tog"></i> SHOW AI VERDICTS ON SCREEN</label>
+            <label class="tog-row"><input type="checkbox" id="mp-ai-key-show"><i class="tog"></i> REVEAL TYPING (KEY SHOWN)</label>
+            <div class="mp-ai-key-row">
+              <input id="mp-ai-key" maxlength="80" placeholder="gsk_… (your Groq API key)" autocomplete="off">
+              <button class="btn small" id="mp-ai-key-save">SAVE</button>
+              <button class="btn small btn-ghost danger" id="mp-ai-key-clear">CLEAR</button>
+            </div>
+            <p class="fine" id="mp-ai-status">checking…</p>
+            <p class="fine">The judge is <b>openai/gpt-oss-20b</b> with <b>gpt-oss-120b</b> as fallback. The key lives in <b>.env</b> at the site root or here in this browser (localStorage) — never in the git repo. Every AI request + verdict is printed to the browser console (F12) either way. Solo Settings has the same controls.</p>
+          </div>
+        </div>
+        <div class="mp-cust-left mp-tab-panel" data-panel="themes" hidden>
+          <h3 class="mp-set-sec">THEMES <span class="fine">(hosts can force one on the whole party)</span></h3>
+          <div id="mp-theme-list" class="mp-theme-list"></div>
+          <h3 class="mp-set-sec">YOUR OWN BACKGROUND <span class="fine">(stays in your browser)</span></h3>
+          <div class="mp-theme-upload">
+            <input type="file" id="mp-theme-file" accept="image/*">
+            <button class="btn small" id="mp-theme-upload-btn">UPLOAD IMAGE ▸</button>
+            <button class="btn small danger" id="mp-theme-clear-bg">REMOVE IMAGE</button>
+          </div>
+          <p class="fine">Any image you like becomes your personal world backdrop — it is stored client-side and never uploaded anywhere.</p>
+        </div>
+        <div class="mp-cust-right">
+          <h3 class="mp-set-sec">PREVIEW</h3>
+          <div id="mp-preview" class="mp-preview"></div>
+          <p class="fine">Your nametag style follows you everywhere: chat, other players' screens, the depth gauge and the podium.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARTY LOBBY ============ -->
+  <section class="mp-screen" id="mp-lobby" aria-label="Party lobby">
+    <div class="mp-lobby">
+      <div class="sheet-head"><h2>PARTY LOBBY</h2><span class="mp-lobby-actions"><button class="btn small" id="mp-copy-code">COPY CODE</button><button class="btn small" id="mp-copy-link">COPY LINK</button><button class="btn small btn-pink" id="mp-invite-open">INVITE</button><button class="btn small danger" id="mp-leave">LEAVE</button></span></div>
+      <p class="sheet-sub" id="mp-lobby-sub"></p>
+      <div class="mp-lobby-grid">
+        <div class="mp-card">
+          <h2 class="mp-card-title">DIVERS</h2>
+          <div id="mp-members" class="mp-users"></div>
+          <div id="mp-requests"></div>
+        </div>
+        <div class="mp-card">
+          <h2 class="mp-card-title">GAME PLAN</h2>
+          <div id="mp-host-controls">
+            <p id="mp-settings-ro" class="fine"></p>
+            <div class="mp-lobby-btns">
+              <button class="btn" id="mp-edit-settings">⚙ SETTINGS (40)</button>
+              <button class="btn btn-pink" id="mp-btn-start">START GAME ▸</button>
+              <button class="btn danger" id="mp-btn-end" style="display:none">END GAME</button>
+            </div>
+          </div>
+          <p class="fine" id="mp-settings-guest" ></p>
+        </div>
+      </div>
+      <p class="fine">Share the code with friends — or invite online divers from the home screen. The chat popup is in the corner.</p>
+    </div>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="mp-screen" id="mp-game" aria-label="Multiplayer game">
+    <header class="hud">
+      <div class="hud-box"><span class="hud-label" id="mp-hud-label">DEPTH</span><span class="hud-val"><b id="mp-depth-val">0</b>m</span></div>
+      <div class="mp-hud-mid">
+        <div class="pips mp-pips"><span id="mp-q-no" class="mp-q-no">PROMPT 1</span></div>
+        <p class="q-meta" id="mp-q-meta"></p>
+        <p id="mp-q-text" hidden></p>
+      </div>
+      <div class="hud-box hud-score"><span class="hud-label">SCORE</span><span class="hud-val"><b id="mp-score-val">0</b></span></div>
+    </header>
+    <div id="mp-board" class="mp-board" hidden></div>
+    <button id="mp-back-lobby" class="btn small btn-ghost mp-back-lobby">◂ LOBBY</button>
+    <div id="mp-stage" class="mp-stage"></div>
+    <div class="mp-timer-wrap" id="mp-timer-wrap">
+      <div class="timer mp-timer">
+        <svg viewBox="0 0 64 64">
+          <circle class="t-disc" cx="32" cy="32" r="30"/>
+          <circle class="t-bg" cx="32" cy="32" r="25"/>
+          <circle class="t-fg" id="mp-timer-ring" cx="32" cy="32" r="25"/>
+          <circle class="t-inner" cx="32" cy="32" r="16"/>
+        </svg>
+        <span id="mp-timer-num">25</span>
+      </div>
+    </div>
+    <aside class="mp-gauge-players" id="mp-gauge-players"></aside>
+  </section>
+
+  <!-- ============ UNIVERSAL SIDE ============ -->
+  <aside class="mp-uni-side" id="mp-uni-side">
+    <h3>∞ UNIVERSAL</h3>
+    <div id="mp-uni-players"></div>
+    <button class="btn small danger" id="mp-uni-leave">LEAVE</button>
+  </aside>
+
+  <!-- ============ MODALS ============ -->
+  <div class="overlay" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="sheet-head"><h2 id="modal-title"></h2><button class="icon-btn" id="modal-x" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="mp-settings" hidden>
+    <div class="modal mp-settings-modal" role="dialog" aria-modal="true" aria-label="Host settings">
+      <div class="sheet-head"><h2 id="mp-settings-title">HOST SETTINGS</h2><button class="icon-btn" id="mp-settings-close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+      <div class="modal-body" id="mp-settings-body"></div>
+      <div class="mp-settings-foot"><button class="btn btn-pink" id="mp-settings-save">CREATE PARTY ▸</button></div>
+    </div>
+  </div>
+
+  <!-- ============ CHAT ============ -->
+  <button id="mp-chat-toggle" class="mp-chat-toggle" aria-label="Toggle chat" title="Chat"><svg><use href="#i-chat"/></svg><span id="mp-chat-badge" class="mp-chat-badge" style="display:none">0</span></button>
+  <div id="mp-chat" class="mp-chat" aria-label="Chat">
+    <div class="mp-chat-head"><b id="mp-chat-title">CHAT</b><button class="icon-btn" id="mp-chat-close" aria-label="Close chat"><svg><use href="#i-close"/></svg></button></div>
+    <div id="mp-chat-msgs" class="mp-chat-msgs"></div>
+    <form id="mp-chat-form" class="mp-chat-form" onsubmit="return false">
+      <input id="mp-chat-input" maxlength="200" placeholder="say something…" autocomplete="off">
+      <button class="icon-btn" id="mp-chat-send" aria-label="Send"><svg><use href="#i-send"/></svg></button>
+    </form>
+  </div>
+
+  <!-- ============ PARTY EXPIRY BANNER ============ -->
+  <div class="mp-expiry" id="mp-expiry" hidden>
+    <span id="mp-expiry-text"></span>
+    <button class="btn small btn-pink" id="mp-expiry-keep">KEEP +30 MIN</button>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="zone-banner" id="zone-banner"></div>
+</div>
+
+<!-- Firebase (compat SDK) -->
+<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.1.0/firebase-database-compat.js"></script>
+
+<script src="../js/db.js?v=36"></script>
+<script src="../js/env.js?v=1"></script>
+<script src="../data/questions.bundle.js?v=37"></script>
+<script src="../data/difficulty.js"></script>
+<script src="../data/wording.js"></script>
+<script src="../js/match.js?v=36"></script>
+<script src="../js/ai.js?v=37"></script>
+<script src="../js/sound.js?v=36"></script>
+<script src="../js/ocean.js?v=36"></script>
+<script src="../js/mp/fish.js?v=36"></script>
+<script src="../js/mp/tag.js?v=36"></script>
+<script src="../js/mp/tex.js?v=36"></script>
+<script src="../js/mp/sfx.js?v=36"></script>
+<script src="../js/mp/themes.js?v=36"></script>
+<script src="../js/mp/topics.js?v=36"></script>
+<script src="../js/mp/mine.js?v=36"></script>
+<script src="../js/mp/core.js?v=37"></script>
+<script src="../js/mp/lobby.js?v=36"></script>
+<script src="../js/mp/game.js?v=36"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  // boot
+  Sound.setVolume(0.5); Sound.setEnabled(true);
+  window.Ocean.init($('#ocean')); Ocean.setView('menu', true);
+  MPLobby.boot();
+  MPGame.wire();
+  // rails
+  $('#mp-home-btn').onclick = () => {
+    if (MPLobby.party) MPLobby.show('lobby');
+    else if (MPGame.mode) return;
+    else MPLobby.show('home');
+  };
+  $('#mp-back-btn').onclick = () => history.back();
+  $('#mp-sound').onclick = () => { const on = Sound.settings.enabled !== false; Sound.setEnabled(!on); Sound.setVolume(0.5); $('#mp-sound use').setAttribute('href', on ? '#i-mute' : '#i-sound'); };
+  $('#mp-help').onclick = () => {
+    $('#modal').hidden = false; $('#modal-title').textContent = 'MULTIPLAYER — HOW IT WORKS';
+    $('#modal-body').innerHTML = `
+      <p><b>Host a party</b> and share the <b>5-letter code</b> or the party link (<b>/multiplayer/party?c=CODE</b>), invite online divers, or let them request to join. Hosts get <b>41 settings</b>: topics (from Minecraft to GCSE Maths), custom questions, layouts, modes, themes, theme forcing, texture packs, difficulty and age sliders. Parties live <b>30 minutes</b> — the last minute shows a KEEP button.</p>
+      <p><b>The map dives with you:</b> every answer you land sinks your screen deeper, exactly like solo Krillion — the depth counter ticks as the world scrolls down. And when <b>everyone in the party has answered</b> (even a party of one), the clock dives early instead of running out — hosts can turn that off with setting 41.</p>
+      <p><b>Layouts:</b> Sideview shows other players' games (their typing is masked until you submit), Single keeps your own screen with everyone on the depth gauge, Fishhh shows everyone's avatar swimming at their depth.</p>
+      <p><b>Modes:</b> Normal · Blind (nobody sees positions) · PvP Larp (type someone's answer after them and you drop a rank) · PvP Extreme (reach a rank after someone else and you drop a rank).</p>
+      <p><b>Universal</b> is one endless dive for everyone online, with the standings on the side. Leave whenever you like. <b>Chat</b> lives in the corner popup — hosts can turn it off.</p>
+      <p><b>Customise</b> packs 30 fish, 20+ nametag styles, your Minecraft skin, a <b>50-sound pack</b> you can rewire to any event, and <b>visual themes</b> (or your own uploaded background).</p>
+      <p>Psst — the title screen hides a secret or two. The boat, maybe.</p>
+      <button class="btn btn-wide" onclick="document.getElementById('modal').hidden=true">GOT IT</button>`;
+  };
+  $('#modal-x').onclick = () => { $('#modal').hidden = true; };
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal') $('#modal').hidden = true; });
+  $('#mp-chat-toggle').onclick = () => MPCore.Chat.toggle();
+  $('#mp-chat-close').onclick = () => MPCore.Chat.hide();
+  $('#mp-chat-send').onclick = () => MPCore.Chat.send();
+  $('#mp-chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); MPCore.Chat.send(); } });
+  // easter egg: double-click the boat on the home ocean → the secret boat game
+  window.addEventListener('dblclick', e => { if (Ocean.boatHit && Ocean.boatHit(e.clientX, e.clientY)) location.href = '../boatinggoating/'; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (!$('#modal').hidden) $('#modal').hidden = true; else if (!$('#mp-settings').hidden) $('#mp-settings-close').click(); } });
+})();
+</script>
+</body>
+</html>

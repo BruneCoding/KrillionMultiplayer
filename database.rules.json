@@ -1,0 +1,21 @@
+{
+  "rules": {
+    "mp": {
+      ".read": true,
+      ".write": true,
+      "aiCache": {
+        ".read": true,
+        ".write": false,
+        ".validate": "newData.hasChildren(['c', 'sig'])"
+      },
+      "aiLearned": {
+        ".read": true,
+        ".write": false
+      },
+      "aiLimits": {
+        ".read": false,
+        ".write": false
+      }
+    }
+  }
+}

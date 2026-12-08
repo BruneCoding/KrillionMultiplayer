@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Joining party…</title>
+<script>
+// /multiplayer/party?c=CODE deep-link shim: forward to the multiplayer screen with the code
+(function () {
+  var q = new URLSearchParams(location.search);
+  var code = q.get('c') || q.get('code') || q.get('party');
+  if (!code) { // bare ?=CODE style
+    q.forEach(function (v) { if (!code && /^[a-zA-Z0-9]{5}$/.test(v)) code = v; });
+  }
+  location.replace('../index.html' + (code ? '?party=' + encodeURIComponent(code.toUpperCase()) : ''));
+})();
+</script>
+</head>
+<body style="background:#0b1d36;color:#9ff3f7;font-family:monospace;display:grid;place-items:center;height:100vh;margin:0">
+<p>Hopping aboard the party…</p>
+</body>
+</html>

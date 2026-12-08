@@ -1,0 +1,18 @@
+{
+  "database": {
+    "rules": "database.rules.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "!**/.env.example",
+      "**/node_modules/**",
+      "tools/**",
+      "README.md",
+      ".env",
+      ".env.local"
+    ]
+  }
+}

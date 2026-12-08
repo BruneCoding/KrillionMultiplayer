@@ -1,0 +1,59 @@
+/* Boating Goating — the secret boat race */
+:root { --mono: "IBM Plex Mono", "VT323", monospace; --px: "Pixelify Sans", var(--mono); }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body.boating { background: #1b4c6b; color: #e8f4fa; font-family: var(--mono); }
+#boat-canvas { position: fixed; inset: 0; width: 100vw; height: 100dvh; image-rendering: pixelated; z-index: 0; }
+
+.boat-hud { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; gap: 14px; padding: 10px 14px; background: linear-gradient(rgba(4,12,24,.85), rgba(4,12,24,0)); flex-wrap: wrap; }
+.boat-hud-box { display: flex; align-items: center; gap: 8px; font: 600 .72em var(--mono); letter-spacing: .06em; }
+.boat-hud-box .hud-label { color: #7d9ab5; font-size: .8em; }
+.boat-hud-box b { color: #9ff3f7; }
+.boat-dist-bar { position: relative; width: min(28vw, 220px); height: 10px; background: #0b1d36; border: 2px solid #274768; overflow: hidden; }
+.boat-dist-bar i { display: block; height: 100%; width: 55%; background: linear-gradient(90deg, #7dfca0, #9ff3f7); transition: width .25s; }
+.boat-state.fish { color: #ff9a9a; }
+.boat-state.raft { color: #ffce7a; }
+.boat-hud .btn { margin-left: auto; }
+
+.boat-standings { position: fixed; right: 12px; top: 64px; z-index: 9; width: 210px; background: rgba(7,17,32,.86); border: 2px solid #274768; padding: 10px; }
+.boat-standings h3 { margin: 0 0 6px; font: 700 .74em var(--mono); letter-spacing: .1em; color: #9ff3f7; }
+.boat-row { display: flex; gap: 8px; font: 500 .7em/1.9 var(--mono); color: #cfe8f6; }
+.boat-row b { color: #7d9ab5; }
+.boat-row span { margin-left: auto; color: #9ff3f7; }
+.boat-row.self { color: #ffd9a8; }
+
+.boat-help { position: fixed; left: 12px; bottom: 12px; z-index: 9; max-width: 330px; background: rgba(7,17,32,.88); border: 2px solid #274768; padding: 10px 12px; font: 500 .68em/1.7 var(--mono); color: #cfe8f6; display: none; }
+.boat-help.open { display: block; }
+.boat-help p { margin: 0 0 .7em; }
+.boat-help b { color: #9ff3f7; }
+
+.boat-overlay { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(4,10,20,.78); text-align: center; padding: 20px; }
+.boat-overlay h3 { margin: 0; font: 700 1em var(--px); letter-spacing: .12em; color: #9ff3f7; }
+.boat-q-text { max-width: 640px; font: 600 1.1em var(--mono); color: #fff; }
+.boat-q-row { display: flex; gap: 8px; width: min(560px, 92vw); }
+.boat-q-row input { flex: 1; font: 600 .95em var(--mono); color: #eafcff; background: #0b1d36; border: 2px solid #274768; padding: .6em .8em; }
+.boat-combo { display: flex; gap: 10px; }
+.boat-arw { width: 52px; height: 52px; display: grid; place-items: center; font: 700 1.4em var(--mono); color: #7d9ab5; background: #0b1d36; border: 2px solid #274768; }
+.boat-arw.now { color: #0b1d36; background: #9ff3f7; border-color: #9ff3f7; animation: boat-pulse .5s infinite alternate; }
+.boat-arw.done { color: #7dfca0; border-color: #7dfca0; }
+@keyframes boat-pulse { to { transform: scale(1.12); } }
+.boat-over-text { font: 700 1.4em var(--px); color: #ff8f8f; letter-spacing: .08em; line-height: 1.5; }
+.boat-over-text span { font-size: .7em; color: #ffd9a8; }
+.boat-over-text b { color: #9ff3f7; }
+.modal-actions { display: flex; gap: 10px; }
+.fine { font: 500 .68em var(--mono); color: #7d9ab5; letter-spacing: .04em; }
+
+/* buttons (from the main game) */
+.btn { cursor: pointer; font: 700 .74em var(--mono); letter-spacing: .08em; color: #eafcff; background: #16345a; border: 2px solid #2c5a8f; padding: .7em 1.1em; }
+.btn:hover { border-color: #9ff3f7; }
+.btn-pink { background: #e35c7a; border-color: #ff9ab0; color: #2a0714; }
+.btn-ghost { background: transparent; }
+.btn.small { padding: .4em .8em; font-size: .64em; }
+.danger { background: #6b1f2f; border-color: #b8434f; }
+
+.toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(20px); z-index: 40; background: rgba(7,17,32,.94); border: 2px solid #9ff3f7; color: #eafcff; font: 600 .74em var(--mono); padding: .7em 1em; opacity: 0; pointer-events: none; transition: .25s; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 700px) {
+  .boat-standings { width: 150px; }
+  .boat-dist-bar { width: 34vw; }
+}
